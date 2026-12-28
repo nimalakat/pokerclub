@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b63d0b">
+  <meta name="description"
+    content="Табло покерного клуба «Чек это проигрыш»: таймер блайндов, столы, участники, рейтинг и открытая админ-панель.">
+  <title>Чек это проигрыш — табло покерного турнира</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="bg-orb orb-1"></span>
+    <span class="bg-orb orb-2"></span>
+    <span class="bg-orb orb-3"></span>
+    <span class="bg-suit suit-1">♠</span>
+    <span class="bg-suit suit-2">♥</span>
+  </div>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Покерный клуб Чек это проигрыш">
+        <div class="brand-mark" aria-hidden="true">♠</div>
+        <div class="brand-copy">
+          <p class="brand-name">Чек это проигрыш</p>
+          <p class="brand-sub">Покерный клуб <span>·</span> Техасский холдем</p>
+        </div>
+      </div>
+
+      <div class="top-stats" aria-label="Сводка турнира">
+        <div class="top-stat"><span>Игроков</span><strong id="statPlayers">0</strong></div>
+        <div class="top-stat"><span>В игре</span><strong id="statActive">0</strong></div>
+        <div class="top-stat"><span>Столов</span><strong id="statTables">1</strong></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-quiet btn-rules" type="button" data-open-rules="" aria-label="Открыть регламент"
+          title="Регламент">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z" />
+            <path d="M5 19a2.5 2.5 0 0 1 2.5-2.5H19" />
+            <path d="M9 7h6M9 11h4" />
+          </svg>
+          <span>Регламент</span>
+        </button>
+        <button class="btn btn-quiet btn-icon-only" type="button" id="fullscreenBtn" aria-label="Открыть во весь экран"
+          title="Во весь экран">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" />
+          </svg>
+        </button>
+        <div class="clock" aria-label="Текущее время"><span id="liveClock">20:00</span></div>
+        <button class="btn btn-admin" type="button" id="openAdmin" aria-controls="adminDrawer" aria-expanded="false"
+          title="Админ-панель — вход не нужен">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+            <circle cx="16" cy="7" r="2" />
+            <circle cx="8" cy="17" r="2" />
+          </svg>
+          <span class="admin-label-full">Админ-панель</span>
+          <span class="admin-label-short">Админ</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <div class="hero-grid">
+        <section class="card timer-card" id="timerCard" aria-labelledby="timerHeading">
+          <div class="timer-head">
+            <div>
+              <p class="eyebrow" id="stepEyebrow">Уровень 01 из 15</p>
+              <h1 class="timer-title" id="timerHeading">Блайнды 100 / 200</h1>
+            </div>
+            <div class="timer-head-side">
+              <div class="timer-tabs-wrap" id="timerTabsWrap">
+                <div class="timer-tabs" id="timerTabs" role="tablist" aria-label="Таймеры"></div>
+                <button class="timer-add-btn" type="button" id="addTimerBtn" aria-label="Добавить таймер"
+                  title="Добавить таймер">+</button>
+              </div>
+              <button class="icon-btn timer-screen-open" type="button" id="openTimerScreenBtn"
+                aria-label="Открыть этот таймер на отдельном экране" title="Открыть на отдельном экране">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+                </svg>
+              </button>
+              <button class="btn btn-quiet btn-small timer-screen-back" type="button" id="timerScreenBackBtn"
+                hidden>← На табло</button>
+              <span class="status-pill" id="timerStatus"><span class="status-dot" aria-hidden="true"></span><span
+                  id="timerStatusText">Пауза</span></span>
+            </div>
+          </div>
+          <div class="timer-main">
+            <div class="timer-digits" id="timerDisplay" role="timer" aria-label="Осталось времени">10:00</div>
+            <div class="timer-progress" id="timerProgress" role="progressbar" aria-label="Прогресс шага"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="timerBar"></span></div>
+          </div>
+          <div class="timer-controls" role="group" aria-label="Управление таймером">
+            <button class="btn btn-primary btn-xl" type="button" id="toggleTimer">
+              <span class="toggle-glyph" id="toggleGlyph" aria-hidden="true">▶</span><span id="toggleLabel">Старт</span>
+            </button>
+            <button class="btn btn-ghost" type="button" id="minusMinute" aria-label="Уменьшить время на одну минуту">− 1
+              мин</button>
+            <button class="btn btn-ghost" type="button" id="plusMinute" aria-label="Увеличить время на одну минуту">+ 1
+              мин</button>
+            <button class="btn btn-outline" type="button" id="openTimeDialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <span>Любое время</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card blinds-card" aria-labelledby="blindsHeading">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Структура</p>
+              <h2 id="blindsHeading">Блайнды</h2>
+            </div>
+            <div class="card-head-actions">
+              <span class="chip" id="levelChip">Уровень 1 из 15</span>
+              <button class="icon-btn" type="button" id="editBlindsBtn" aria-label="Изменить ставки"
+                title="Изменить ставки">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 20h4l10.5-10.5-4-4L4 16v4Z" />
+                  <path d="m13.5 6.5 4 4" />
+                </svg>
+              </button>
+              <button class="icon-btn" type="button" id="nextStepBtn" aria-label="Перейти к следующему уровню"
+                title="Следующий уровень">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="blinds-now">
+            <span class="blinds-caption" id="blindsCaption">Текущие блайнды</span>
+            <div class="blinds-value" id="currentBlinds"><span>100</span><i>/</i><span>200</span></div>
+            <p class="blinds-note" id="blindsNote">Малый / большой блайнд</p>
+          </div>
+          <div class="next-strip" id="nextStrip">
+            <span class="next-strip-label" id="nextStripLabel">Далее</span>
+            <strong id="nextStepValue">200 / 400</strong>
+            <span class="next-strip-meta" id="nextStepMeta">10 мин</span>
+          </div>
+          <div class="upcoming-wrap">
+            <div class="upcoming-head"><span id="upcomingTitle">После этого</span><span>Время</span></div>
+            <ol class="upcoming-list" id="upcomingList"></ol>
+          </div>
+        </section>
+      </div>
+
+      <section class="tables-section" aria-labelledby="tablesHeading">
+        <div class="tables-head">
+          <div class="tables-title-wrap">
+            <div>
+              <p class="eyebrow">Турнир</p>
+              <h2 id="tablesHeading">Столы и участники</h2>
+            </div>
+            <span class="chip chip-soft" id="modeChip">Один стол · до 11 игроков</span>
+          </div>
+          <div class="tables-actions">
+            <button class="btn btn-outline btn-small" type="button" id="quickAddBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Добавить игрока</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="tables-layout" id="tablesLayout" data-mode="empty">
+          <div class="tables-grid" id="tablesGrid" data-count="1"></div>
+          <aside class="card rating-panel" id="ratingPanel" aria-labelledby="ratingHeading">
+            <div class="table-card-head rating-head">
+              <div>
+                <p class="eyebrow">Очки</p>
+                <h3 id="ratingHeading">Рейтинг турнира</h3>
+              </div>
+              <span class="chip chip-soft" id="ratingModeChip">1 стол</span>
+            </div>
+            <div class="rating-body" id="ratingBody"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="adminDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"
+    aria-hidden="true">
+    <header class="drawer-head">
+      <div>
+        <p class="eyebrow">Вход не нужен</p>
+        <h2 id="drawerTitle">Панель администратора</h2>
+      </div>
+      <button class="icon-btn" type="button" id="closeAdmin" aria-label="Закрыть панель">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </header>
+    <div class="drawer-scroll" id="drawerScroll">
+      <section class="panel-block add-block" aria-labelledby="addHeading">
+        <div class="panel-title">
+          <h3 id="addHeading">Добавить участника</h3>
+          <span class="counter" id="playersCounter">0 / 22</span>
+        </div>
+        <form id="addPlayerForm" novalidate>
+          <label class="sr-only" for="playerName">Имя участника</label>
+          <div class="add-row">
+            <input id="playerName" type="text" maxlength="40" placeholder="Имя и фамилия" autocomplete="off"
+              spellcheck="false" aria-describedby="addPlayerError addPlayerHint">
+            <button class="btn btn-primary" type="submit" id="addPlayerSubmit">Добавить</button>
+          </div>
+          <p class="field-error" id="addPlayerError" role="alert" hidden></p>
+          <p class="field-hint" id="addPlayerHint">До 11 игроков — один стол. С 12-го игрока автоматически открывается
+            второй стол.</p>
+        </form>
+      </section>
+
+      <section class="panel-block" aria-labelledby="rosterHeading">
+        <div class="panel-title">
+          <h3 id="rosterHeading">Состав и результаты</h3>
+          <button class="btn btn-quiet btn-tiny" type="button" id="undoBtn" disabled>↶ Отменить</button>
+        </div>
+        <ul class="admin-player-list" id="adminPlayerList"></ul>
+        <div class="empty-mini" id="adminPlayersEmpty">Пока нет участников. Добавьте первого в поле выше — места за
+          столами распределятся сами.</div>
+      </section>
+
+      <section class="panel-block" aria-labelledby="drawHeading">
+        <div class="panel-title">
+          <h3 id="drawHeading">Жеребьёвка и баттон</h3>
+        </div>
+        <p class="panel-text">Пересадите игроков случайным образом или разыграйте кнопку дилера. Баттон отмечается на
+          столе значком BTN.</p>
+        <div class="panel-btn-row">
+          <button class="btn btn-outline" type="button" id="drawSeatsBtn">Раздать места</button>
+          <button class="btn btn-outline" type="button" id="drawButtonBtn">Разыграть баттон</button>
+        </div>
+      </section>
+
+      <section class="panel-block" aria-labelledby="drawerTimerHeading">
+        <div class="panel-title">
+          <h3 id="drawerTimerHeading">Таймер и уровни</h3>
+        </div>
+        <div class="drawer-timer-summary">
+          <div><span>Сейчас</span><strong id="drawerTimerValue">10:00</strong></div>
+          <div><span>Шаг</span><strong id="drawerStepValue">Уровень 1</strong></div>
+        </div>
+        <div class="panel-btn-row">
+          <button class="btn btn-primary" type="button" id="drawerTimeBtn">Задать любое время</button>
+          <button class="btn btn-outline" type="button" id="resetTimerBtn">Сбросить таймер</button>
+        </div>
+        <p class="panel-text">Старт и пауза, ±1 минута и переход к следующему уровню — прямо на главном экране. Время
+          можно задать с точностью до секунды.</p>
+      </section>
+
+      <section class="panel-block" aria-labelledby="tournamentHeading">
+        <div class="panel-title">
+          <h3 id="tournamentHeading">Турнир</h3>
+        </div>
+        <div class="tournament-status" id="tournamentStatus"></div>
+        <div class="panel-btn-row">
+          <button class="btn btn-primary" type="button" id="finishTournamentBtn">Завершить турнир</button>
+        </div>
+        <div class="panel-btn-row">
+          <button class="btn btn-outline" type="button" id="newTournamentBtn">Новый турнир с этим составом</button>
+          <button class="btn btn-danger-ghost" type="button" id="clearPlayersBtn">Очистить состав</button>
+        </div>
+        <p class="panel-text">За вечер можно провести 2–3 турнира: состав сохранится, а таймер, места и очки сбросятся.
+        </p>
+      </section>
+
+      <section class="panel-block panel-note">
+        <p class="panel-text" id="storageNote">Данные сохраняются в этом браузере.</p>
+        <button class="btn btn-quiet btn-small" type="button" data-open-rules="">Открыть регламент клуба</button>
+      </section>
+    </div>
+  </aside>
+
+  <dialog class="modal" id="timeDialog" aria-labelledby="timeDialogTitle">
+    <form class="modal-card" id="timeForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Таймер</p>
+          <h2 id="timeDialogTitle">Любое время</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog="" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="modal-text">Установите длительность текущего шага. Таймер продолжит идти, если он уже запущен.</p>
+      <div class="time-inputs">
+        <label><span>Минуты</span><input id="timeMinutes" type="number" min="0" max="599" step="1" inputmode="numeric"
+            value="10"></label>
+        <span class="time-colon" aria-hidden="true">:</span>
+        <label><span>Секунды</span><input id="timeSeconds" type="number" min="0" max="59" step="1" inputmode="numeric"
+            value="0"></label>
+      </div>
+      <div class="preset-row" role="group" aria-label="Быстрый выбор времени">
+        <button class="preset" type="button" data-preset-minutes="5">5 мин</button>
+        <button class="preset" type="button" data-preset-minutes="10">10 мин</button>
+        <button class="preset" type="button" data-preset-minutes="15">15 мин</button>
+        <button class="preset" type="button" data-preset-minutes="20">20 мин</button>
+        <button class="preset" type="button" data-preset-minutes="30">30 мин</button>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="applyAllLevels">
+        <span>Применить это время ко всем уровням и перерывам</span>
+      </label>
+      <p class="field-error" id="timeError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-close-dialog="">Отмена</button>
+        <button class="btn btn-primary" type="submit" id="timeApplyBtn">Применить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="blindsDialog" aria-labelledby="blindsDialogTitle">
+    <form class="modal-card" id="blindsForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Структура</p>
+          <h2 id="blindsDialogTitle">Ставки и блайнды</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog="" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="modal-text">Меняйте малый и большой блайнд на каждом уровне или добавляйте новые. Новый уровень получит
+        время 10:00.</p>
+      <div class="blinds-editor">
+        <div class="blinds-editor-head" aria-hidden="true">
+          <span>Уровень</span><span>Малый</span><span></span><span>Большой</span>
+        </div>
+        <div class="blinds-rows" id="blindsRows"></div>
+      </div>
+      <button class="btn btn-outline blinds-add-btn" type="button" id="addBlindLevelBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>Добавить уровень</span>
+      </button>
+      <p class="field-error" id="blindsError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-close-dialog="">Отмена</button>
+        <button class="btn btn-primary" type="submit" id="blindsApplyBtn">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="timerCreateDialog" aria-labelledby="timerCreateTitle">
+    <form class="modal-card" id="timerCreateForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Таймеры</p>
+          <h2 id="timerCreateTitle">Новый таймер</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog="" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="modal-text">Укажите название и время на один уровень. Потом время можно изменить кнопкой «Любое время».</p>
+      <div class="timer-create-grid">
+        <label class="timer-create-field">
+          <span>Название</span>
+          <input id="newTimerName" type="text" maxlength="28" placeholder="Например, Хедз-ап" autocomplete="off">
+        </label>
+        <label class="timer-create-field">
+          <span>Минут на шаг</span>
+          <input id="newTimerMinutes" type="number" min="1" max="599" step="1" inputmode="numeric" value="20">
+        </label>
+      </div>
+      <p class="field-error" id="timerCreateError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-close-dialog="">Отмена</button>
+        <button class="btn btn-primary" type="submit" id="timerCreateSubmit">Добавить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="confirmEyebrow">Подтверждение</p>
+          <h2 id="confirmTitle">Подтвердите действие</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog="" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <p class="modal-text" id="confirmText"></p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" data-close-dialog="">Отмена</button>
+        <button class="btn btn-primary" type="button" id="confirmActionBtn">Подтвердить</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="rulesDialog" aria-labelledby="rulesTitle">
+    <div class="modal-card rules-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Покерный клуб «Чек это проигрыш»</p>
+          <h2 id="rulesTitle">Регламент турнира</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog="" aria-label="Закрыть регламент">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="rules-body">
+        <section class="rules-section">
+          <h3>Главное</h3>
+          <p>Покер — пространство для интеллектуального досуга, живого общения и комфортной игры. Главный принцип —
+            взаимное уважение: личная свобода одного не должна ущемлять комфорт другого.</p>
+          <ul class="rules-list">
+            <li>Игра на реальные деньги строго запрещена.</li>
+            <li>Оскорбления, агрессия, порча имущества и нахождение в состоянии сильного алкогольного опьянения
+              недопустимы. За порчу имущества участник несёт материальную ответственность.</li>
+            <li>Действуйте в свою очередь, не затягивайте решения без причины, держите фишки и карты в зоне видимости.
+            </li>
+            <li>Не подсказывайте решения другим игрокам и не смотрите в карты тех, кто вышел из раздачи.</li>
+            <li>Объявляйте повышение вслух. Молча поставленные фишки приравниваются к Call — уравниванию предыдущей
+              ставки.</li>
+            <li>Не показывайте карты до конца раздачи. Сбрасывайте их так, чтобы дилер видел действие.</li>
+            <li>Минимизируйте использование телефона за столом и предупреждайте о длительном отсутствии.</li>
+          </ul>
+        </section>
+
+        <section class="rules-section">
+          <h3>Штрафные действия</h3>
+          <ul class="rules-list rules-penalties">
+            <li><strong>500 фишек в общий банк вне ставок</strong> — показ карт соседним игрокам до конца раздачи, даже
+              если они уже вышли из неё.</li>
+            <li><strong>Удаление со стола на 5 минут</strong> — если у вас натс (сильнейшая возможная комбинация в
+              раздаче), нельзя играть чек на чек или колл на ставку соперника: на чек нужно делать ставку, на ставку
+              соперника — рейз или All In.</li>
+            <li><strong>1000 фишек в общий банк вне ставок</strong> — попытки договориться или уточнить действия у
+              соперника: попросить чекнуть, узнать, будет ли рейз, и т. п.</li>
+          </ul>
+        </section>
+
+        <section class="rules-section">
+          <h3>Формат игрового вечера</h3>
+          <ul class="rules-list">
+            <li>За вечер проводится от двух до трёх турниров по «Техасскому холдему».</li>
+            <li>Каждому игроку выдаётся стек <strong>25 000 фишек</strong>.</li>
+            <li>Места разыгрываются картами от туза до 10: туз соответствует месту № 1.</li>
+            <li>Button разыгрывается открытыми картами: игрок со старшей картой за столом становится Button’ом.</li>
+            <li>Один стол вмещает до 11 игроков. Если участников больше 11, открывается второй стол. Перерывы на
+              укрупнение — 5–10 минут на усмотрение игроков.</li>
+          </ul>
+        </section>
+
+        <section class="rules-section">
+          <h3>Структура блайндов</h3>
+          <div class="rules-table-wrap">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th>Уровень</th>
+                  <th>Блайнды</th>
+                  <th>Время</th>
+                </tr>
+              </thead>
+              <tbody id="rulesBlindsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rules-section">
+          <h3>Рейтинг и очки</h3>
+          <p>По итогам турнира рейтинг начисляется в зависимости от занятого места. Схема выбирается по числу участников
+            турнира.</p>
+          <div class="rules-points">
+            <div>
+              <h4>Один стол · до 11 игроков</h4>
+              <p class="points-line"><span>1-е — 150</span><span>2-е — 110</span><span>3-е — 85</span><span>4-е —
+                  65</span><span>5-е — 50</span><span>6-е — 40</span><span>7-е — 30</span><span>8-е — 20</span><span>9-е
+                  — 15</span><span>10-е — 10</span><span class="accent">11-е — 5</span></p>
+            </div>
+            <div>
+              <h4>Два стола · 12 и более игроков</h4>
+              <p class="points-line"><span>1-е — 280</span><span>2-е — 230</span><span>3-е — 190</span><span>4-е —
+                  160</span><span>5-е — 140</span><span>6-е — 120</span><span>7-е — 100</span><span>8-е —
+                  85</span><span>9-е — 70</span><span>10-е — 60</span><span>11-е — 50</span><span>12-е —
+                  45</span><span>13-е — 40</span><span>14-е — 35</span><span>15-е — 30</span><span>16-е —
+                  25</span><span>17-е — 22</span><span>18-е — 20</span><span>19-е — 18</span><span>20-е —
+                  15</span><span>21-е — 12</span><span>22-е — 10</span></p>
+            </div>
+          </div>
+          <p class="rules-small">Максимум за двумя столами — 22 игрока. Для 21–22-го мест очки продолжают сетку: 12 и 10
+            баллов.</p>
+        </section>
+
+        <section class="rules-section">
+          <h3>Сезон</h3>
+          <p>Рейтинг игроков собирается в течение двух месяцев. В конце сезона проводится «Финальный стол» с топ-10
+            игроками сезона.</p>
+        </section>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" data-close-dialog="">Понятно</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
